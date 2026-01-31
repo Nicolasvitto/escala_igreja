@@ -43,14 +43,14 @@
                 <div class="mt-8 pt-6 border-t border-slate-100">
                     <div class="bg-slate-50 rounded-2xl p-4">
                         <h4 class="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-widest flex items-center gap-2">
-                            <i data-lucide="info" class="w-3.5 h-3.5"></i> Códigos de Exemplo (Louvor)
+                            <i data-lucide="info" class="w-3.5 h-3.5"></i> 
                         </h4>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="bg-white p-2 rounded-lg border border-slate-100 text-[11px] text-slate-600">
-                                Membro: <code class="text-blue-600 font-bold">louvor123</code>
+                                <code class="text-blue-600 font-bold"></code>
                             </div>
                             <div class="bg-white p-2 rounded-lg border border-slate-100 text-[11px] text-slate-600">
-                                Líder: <code class="text-blue-600 font-bold">lider_louvor</code>
+                                <code class="text-blue-600 font-bold"></code>
                             </div>
                         </div>
                     </div>
@@ -347,8 +347,8 @@
                                     <div class="flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> ${item.time}h</div>
                                     ${item.location ? `<div class="flex items-center gap-1"><i data-lucide="map-pin" class="w-4 h-4 text-blue-600"></i> ${item.location}</div>` : ''}
                                 </div>
-                                <div class="flex flex-wrap gap-2 mb-4">
-                                    ${item.members.split(',').map(m => `<span class="bg-white px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 shadow-sm flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-600"></i> ${m.trim()}</span>`).join('')}
+                                <div class="flex flex-col gap-2 mb-4">
+                                    ${item.members.split(',').map(m => `<div class="bg-white px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 shadow-sm flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-600"></i> ${m.trim()}</div>`).join('')}
                                 </div>
                                 ${item.notes ? `<div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs italic text-slate-500"><span class="font-black not-italic text-slate-800 uppercase block mb-1">Obs:</span>${item.notes}</div>` : ''}
                             </div>
