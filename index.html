@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Escala Igreja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <!-- ECRÃ DE LOGIN -->
+    <div id="login-screen" class="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-[2rem] shadow-2xl overflow-hidden">
+            <div class="p-8 text-center bg-blue-600 text-white">
+                <div class="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="shield-check" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-2xl font-black italic tracking-tight">CENTRAL DE ESCALAS</h1>
+                <p class="text-blue-100 text-sm mt-2 opacity-90">Introduza o código do seu ministério</p>
+            </div>
+            <div class="p-8">
+                <form id="login-form" class="space-y-6">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Chave de Acesso</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                            <input id="access-code" type="password" placeholder="Código do ministério..." 
+                                class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-300">
+                        </div>
+                        <p id="login-error" class="text-red-500 text-xs font-semibold hidden ml-1 animate-pulse">Código de acesso inválido.</p>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-blue-100 transition-all flex items-center justify-center gap-2 active:scale-95">
+                        Aceder à Escala <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <div class="bg-slate-50 rounded-2xl p-4">
+                        <h4 class="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-widest flex items-center gap-2">
+                            <i data-lucide="info" class="w-3.5 h-3.5"></i> Códigos de Exemplo (Louvor)
+                        </h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-white p-2 rounded-lg border border-slate-100 text-[11px] text-slate-600">
+                                Membro: <code class="text-blue-600 font-bold">louvor123</code>
+                            </div>
+                            <div class="bg-white p-2 rounded-lg border border-slate-100 text-[11px] text-slate-600">
+                                Líder: <code class="text-blue-600 font-bold">lider_louvor</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ECRÃ PRINCIPAL -->
+    <div id="app-screen" class="hidden pb-20">
+        <header class="bg-white border-b sticky top-0 z-10 shadow-sm">
+            <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 p-2.5 rounded-xl text-white shadow-md shadow-blue-100">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-lg leading-none tracking-tight">Igreja Escala</h1>
+                        <div id="user-badge-container" class="flex items-center gap-2 mt-1.5"></div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="p-2 text-slate-400 hover:text-red-600 bg-slate-50 rounded-full transition-all border border-slate-100">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="tabs-container" class="max-w-4xl mx-auto px-2 overflow-x-auto no-scrollbar flex gap-1"></div>
+        </header>
+
+        <main class="max-w-4xl mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 id="active-dept-name" class="text-2xl font-black tracking-tight text-slate-800">Departamento</h2>
+                    <p class="text-slate-500 text-sm font-medium">Cronograma de atividades e serviços</p>
+                </div>
+                <button id="add-schedule-btn" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl flex items-center gap-2 text-sm font-bold shadow-xl shadow-blue-200 transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-5 h-5"></i> Nova Escala
+                </button>
+            </div>
+
+            <div id="schedules-list" class="grid gap-6"></div>
+        </main>
+    </div>
+
+    <!-- MODAL FORMULÁRIO -->
+    <div id="form-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
+            <div class="px-8 py-6 bg-slate-50 border-b flex justify-between items-center">
+                <h3 id="modal-title" class="font-black text-xl text-slate-800 tracking-tight">Nova Escala</h3>
+                <button id="close-modal-btn" class="p-2 bg-white text-slate-400 hover:text-slate-600 rounded-full shadow-sm">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="schedule-form" class="p-8 space-y-5">
+                <input type="hidden" id="edit-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Data</label>
+                        <input type="date" id="form-date" required class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-[1.2rem] focus:ring-2 focus:ring-blue-500 outline-none font-bold">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Horário</label>
+                        <input type="time" id="form-time" required class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-[1.2rem] focus:ring-2 focus:ring-blue-500 outline-none font-bold">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Membros (Vírgula)</label>
+                    <textarea id="form-members" required placeholder="João, Maria..." class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-[1.2rem] focus:ring-2 focus:ring-blue-500 outline-none min-h-[100px] font-medium"></textarea>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Local</label>
+                    <input type="text" id="form-location" placeholder="Ex: Templo Principal" class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-[1.2rem] focus:ring-2 focus:ring-blue-500 outline-none font-bold">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Notas</label>
+                    <input type="text" id="form-notes" placeholder="Ex: Ensaio 1h antes" class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-[1.2rem] focus:ring-2 focus:ring-blue-500 outline-none font-medium">
+                </div>
+                <div class="pt-6 flex gap-3">
+                    <button type="button" id="cancel-modal-btn" class="flex-1 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black rounded-2xl uppercase tracking-widest text-xs">Cancelar</button>
+                    <button type="submit" class="flex-1 py-4 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl shadow-xl shadow-blue-100 uppercase tracking-widest text-xs">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMAÇÃO EXCLUSÃO -->
+    <div id="delete-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
+        <div class="bg-white rounded-[2rem] w-full max-w-sm p-8 shadow-2xl">
+            <div class="flex flex-col items-center text-center">
+                <div class="bg-red-50 p-5 rounded-full text-red-600 mb-6">
+                    <i data-lucide="alert-triangle" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-2xl font-black text-slate-900 mb-2">Eliminar Escala?</h3>
+                <p class="text-slate-500 text-sm mb-8 font-medium">Esta ação não pode ser desfeita.</p>
+                <div class="flex gap-3 w-full">
+                    <button id="cancel-delete-btn" class="flex-1 py-4 bg-slate-100 text-slate-700 font-bold rounded-2xl">Manter</button>
+                    <button id="confirm-delete-btn" class="flex-1 py-4 bg-red-600 text-white font-bold rounded-2xl">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, onSnapshot, updateDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // CONFIGURAÇÕES INICIAIS
+        // Verifica se as variáveis do ambiente Canvas existem, senão usa valores de teste para o VS Code
+        const firebaseConfig = window.__firebase_config ? JSON.parse(window.__firebase_config) : {
+            apiKey: "dummy-key",
+            authDomain: "dummy.firebaseapp.com",
+            projectId: "dummy-project",
+            storageBucket: "dummy.appspot.com",
+            messagingSenderId: "000",
+            appId: "000"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'church-scheduler-v2';
+
+        const DEPARTMENTS = [
+            { id: 'atalaias', name: 'Atalaias' },
+            { id: 'marketing', name: 'Marketing' },
+            { id: 'danca', name: 'Dança' },
+            { id: 'obreiros', name: 'Obreiros' },
+            { id: 'louvor', name: 'Louvor' }
+        ];
+
+        const ACCESS_MAP = {
+            'atalaia123': { role: 'member', dept: 'atalaias' },
+            'lider_atalaia': { role: 'leader', dept: 'atalaias' },
+            'mkt123': { role: 'member', dept: 'marketing' },
+            'lider_mkt': { role: 'leader', dept: 'marketing' },
+            'danca123': { role: 'member', dept: 'danca' },
+            'lider_danca': { role: 'leader', dept: 'danca' },
+            'obreiro123': { role: 'member', dept: 'obreiros' },
+            'lider_obreiro': { role: 'leader', dept: 'obreiros' },
+            'louvor123': { role: 'member', dept: 'louvor' },
+            'lider_louvor': { role: 'leader', dept: 'louvor' },
+            'admin_geral': { role: 'leader', dept: 'all' }
+        };
+
+
+        // ESTADO GLOBAL
+        let currentRole = localStorage.getItem('role');
+        let currentDept = localStorage.getItem('dept');
+        let activeDept = localStorage.getItem('dept') === 'all' ? 'atalaias' : (localStorage.getItem('dept') || 'atalaias');
+        let allSchedules = [];
+        let deleteId = null;
+
+        lucide.createIcons();
+
+
+        // LOGIN
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = document.getElementById('access-code').value.trim().toLowerCase();
+            const access = ACCESS_MAP[code];
+
+            if (access) {
+                currentRole = access.role;
+                currentDept = access.dept;
+                activeDept = access.dept === 'all' ? 'atalaias' : access.dept;
+
+                localStorage.setItem('role', currentRole);
+                localStorage.setItem('dept', currentDept);
+
+                document.getElementById('login-error').classList.add('hidden');
+                mostrarTelaPrincipal();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        // Exibe a tela principal se já estiver logado
+        function mostrarTelaPrincipal() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            renderUserBadge();
+            renderTabs();
+            renderActiveDept();
+            updateAddButtonVisibility();
+            atualizarDados();
+        }
+
+        // Ao carregar a página, verifica se já está logado
+        window.addEventListener('DOMContentLoaded', () => {
+            if (currentRole && currentDept) {
+                mostrarTelaPrincipal();
+            }
+        });
+
+        // LOGOUT
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.clear();
+            location.reload();
+        });
+
+
+
+        // showApp não é mais usado, toda lógica está no login
+
+        async function atualizarDados() {
+            try {
+                const resp = await fetch('https://backandescala.onrender.com/dados');
+                allSchedules = await resp.json();
+            } catch (e) {
+                allSchedules = [];
+            }
+            renderSchedules();
+        }
+
+        function updateAddButtonVisibility() {
+            const btn = document.getElementById('add-schedule-btn');
+            if (currentRole === 'leader' && (currentDept === 'all' || currentDept === activeDept)) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function renderUserBadge() {
+            const container = document.getElementById('user-badge-container');
+            const deptObj = DEPARTMENTS.find(d => d.id === currentDept);
+            const deptName = currentDept === 'all' ? 'Acesso Geral' : (deptObj ? deptObj.name : 'Desconhecido');
+            
+            container.innerHTML = `
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-tighter ${currentRole === 'leader' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500'}">
+                    ${currentRole === 'leader' ? 'Liderança' : 'Membro'}
+                </span>
+                <span class="text-[10px] text-slate-400 font-bold uppercase">•</span>
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">${deptName}</span>
+            `;
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            const visibleDepts = currentDept === 'all' ? DEPARTMENTS : DEPARTMENTS.filter(d => d.id === currentDept);
+            
+            container.innerHTML = visibleDepts.map(d => `
+                <button onclick="window.switchDept('${d.id}')" 
+                    class="px-6 py-4 text-sm font-bold whitespace-nowrap transition-all border-b-2 ${activeDept === d.id ? 'border-blue-600 text-blue-600 bg-blue-50/30' : 'border-transparent text-slate-400'}">
+                    ${d.name}
+                </button>
+            `).join('');
+        }
+
+        window.switchDept = (id) => {
+            activeDept = id;
+            renderTabs();
+            renderActiveDept();
+            renderSchedules();
+            updateAddButtonVisibility();
+        };
+
+        function renderActiveDept() {
+            const deptObj = DEPARTMENTS.find(d => d.id === activeDept);
+            document.getElementById('active-dept-name').innerText = deptObj ? deptObj.name : 'Departamento';
+        }
+
+        function renderSchedules() {
+            const list = document.getElementById('schedules-list');
+            const filtered = allSchedules
+                .filter(s => s.department === activeDept)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-20 bg-white rounded-[32px] border-2 border-dashed border-slate-200">
+                        <p class="text-slate-400 font-bold uppercase tracking-widest text-sm">Nenhuma escala encontrada</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => {
+                const dateObj = new Date(item.date + 'T12:00:00');
+                const day = dateObj.toLocaleDateString('pt-BR', { day: '2-digit' });
+                const month = dateObj.toLocaleDateString('pt-BR', { month: 'short' });
+                const canEdit = currentRole === 'leader' && (currentDept === 'all' || currentDept === activeDept);
+
+                return `
+                <div class="bg-white rounded-[24px] p-6 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300">
+                    <div class="flex justify-between items-start">
+                        <div class="flex flex-col sm:flex-row gap-6 w-full">
+                            <div class="flex flex-row sm:flex-col items-center justify-center bg-blue-50 rounded-[20px] p-4 sm:min-w-[90px] border border-blue-100">
+                                <span class="text-xs font-black uppercase text-blue-400">${month}</span>
+                                <span class="text-3xl font-black text-blue-600">${day}</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex flex-wrap gap-4 mb-4 text-sm font-bold text-slate-500">
+                                    <div class="flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> ${item.time}h</div>
+                                    ${item.location ? `<div class="flex items-center gap-1"><i data-lucide="map-pin" class="w-4 h-4 text-blue-600"></i> ${item.location}</div>` : ''}
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    ${item.members.split(',').map(m => `<span class="bg-white px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 shadow-sm flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-600"></i> ${m.trim()}</span>`).join('')}
+                                </div>
+                                ${item.notes ? `<div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs italic text-slate-500"><span class="font-black not-italic text-slate-800 uppercase block mb-1">Obs:</span>${item.notes}</div>` : ''}
+                            </div>
+                        </div>
+                        ${canEdit ? `
+                        <div class="flex flex-col gap-2 ml-4">
+                            <button onclick="window.editSchedule('${item.id}')" class="p-3 text-slate-400 hover:text-blue-600 bg-slate-50 rounded-xl transition-all"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                            <button onclick="window.confirmDelete('${item.id}')" class="p-3 text-slate-400 hover:text-red-600 bg-slate-50 rounded-xl transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // MODAL LOGIC
+        const modal = document.getElementById('form-modal');
+        document.getElementById('add-schedule-btn').addEventListener('click', () => {
+            document.getElementById('schedule-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('modal-title').innerText = 'Nova Escala';
+            modal.classList.remove('hidden');
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('cancel-modal-btn').addEventListener('click', () => modal.classList.add('hidden'));
+
+        document.getElementById('schedule-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (currentRole !== 'leader') return;
+
+            const editId = document.getElementById('edit-id').value;
+            const data = {
+                id: editId || undefined,
+                date: document.getElementById('form-date').value,
+                time: document.getElementById('form-time').value,
+                members: document.getElementById('form-members').value,
+                location: document.getElementById('form-location').value,
+                notes: document.getElementById('form-notes').value,
+                department: activeDept,
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                await fetch('https://backandescala.onrender.com/salvar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                modal.classList.add('hidden');
+                await atualizarDados();
+            } catch (err) { console.error("Erro ao salvar:", err); }
+        });
+
+        window.editSchedule = (id) => {
+            const item = allSchedules.find(s => s.id === id);
+            if (!item) return;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('form-date').value = item.date;
+            document.getElementById('form-time').value = item.time;
+            document.getElementById('form-members').value = item.members;
+            document.getElementById('form-location').value = item.location || '';
+            document.getElementById('form-notes').value = item.notes || '';
+            document.getElementById('modal-title').innerText = 'Editar Detalhes';
+            modal.classList.remove('hidden');
+        };
+
+        // DELETE LOGIC
+        const deleteModal = document.getElementById('delete-modal');
+        window.confirmDelete = (id) => {
+            deleteId = id;
+            deleteModal.classList.remove('hidden');
+        };
+
+        document.getElementById('cancel-delete-btn').addEventListener('click', () => deleteModal.classList.add('hidden'));
+        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+            if (!deleteId) return;
+            try {
+                await fetch(`https://backandescala.onrender.com/excluir/${deleteId}`, { method: 'DELETE' });
+                deleteModal.classList.add('hidden');
+                await atualizarDados();
+            } catch (err) { console.error("Erro ao eliminar:", err); }
+        });
+
+    </script>
+</body>
+</html>
